@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Tuna Morosa</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Grenze+Gotisch:wght@700&family=Nunito:wght@400;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: gamberra y cariñosa, una broma entre amigos con capa y pandereta
+   IDEA: una estudiantina universitaria que se planta en tu portal hasta que haces el Bizum
+   PICTURE: tres tunos con capa negra y becas de colores, balanceándose al ritmo
+   COLOUR and TYPE: granate profundo + negro de capa, becas multicolor, oro de pandereta; Grenze Gotisch + Nunito
+   LAYOUT: escenario arriba, generador del mensaje debajo en una columna tranquila */
+:root{color-scheme:light dark;--bg:light-dark(#fbf4ee,#1a0b10);--ink:light-dark(#22080f,#f8e9ee);--wine:#6e0f24;--wine2:#9c1835;--gold:#f2b632;--card:light-dark(#fff,#2a1219);--line:light-dark(#ecd9dd,#4a2530);--mute:light-dark(#6b4a52,#c9a6b0)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Nunito,system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(28px,4vw,64px) max(5vw,16px)}
+.stage{background:radial-gradient(ellipse at 50% 0%,#b0213f 0%,var(--wine) 45%,#2a0510 100%);color:#fff;text-align:center;position:relative;overflow:hidden}
+.stage h1{font:700 clamp(40px,7vw,64px)/1.05 'Grenze Gotisch',serif;margin:0 0 6px;text-wrap:balance;color:var(--gold)}
+.stage p.sub{margin:0 auto;max-width:34em;color:#f6d9df}
+.fig{position:relative;height:clamp(230px,38vw,330px);max-width:640px;margin:14px auto 0}
+.fig svg{position:absolute;inset:0;width:100%;height:100%}
+.tuno{transform-box:fill-box;transform-origin:50% 100%}
+.playing .tuno{animation:sway var(--d,.9s) ease-in-out infinite alternate}
+.playing .t2{animation-delay:-.3s}.playing .t3{animation-delay:-.6s}
+@keyframes sway{from{transform:rotate(-4deg) translateY(0)}to{transform:rotate(4deg) translateY(-6px)}}
+.lyric{min-height:3.4em;font-size:clamp(18px,3vw,22px);font-weight:800;margin:10px auto 4px;max-width:28em;text-wrap:balance}
+.meter{font-size:14px;color:#f6d9df;margin-bottom:14px}
+.meter b{color:var(--gold);font-variant-numeric:tabular-nums}
+.btns{display:flex;flex-wrap:wrap;gap:10px;justify-content:center}
+button,.btn{font:800 16px/1 Nunito,sans-serif;min-height:48px;padding:0 22px;border-radius:999px;border:0;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;text-decoration:none}
+button:focus-visible,.btn:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.gold{background:var(--gold);color:#2a0510}
+.paid{background:#fff;color:var(--wine)}
+.ghost{background:transparent;color:inherit;border:2px solid currentColor}
+.wa{background:#1f8f4e;color:#fff}
+.done .lyric{color:var(--gold)}
+main{max-width:640px;margin:0 auto}
+h2{font:700 34px/1.05 'Grenze Gotisch',serif;margin:0 0 6px;color:var(--wine2)}
+:root[data-theme=dark] h2{color:var(--gold)}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) h2{color:var(--gold)}}
+.hint{color:var(--mute);margin:0 0 18px}
+label{display:block;font-weight:800;font-size:14px;margin:14px 0 6px}
+input,select,textarea{width:100%;font:16px Nunito,sans-serif;padding:12px 14px;border-radius:12px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);min-height:48px}
+.row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}
+.levels{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}
+.levels button{min-height:56px;padding:4px;border-radius:12px;background:var(--card);color:var(--ink);border:1.5px solid var(--line);font-size:13px;flex-direction:column;gap:2px;line-height:1.1}
+.levels button b{font-size:18px}
+.levels button[aria-pressed=true]{background:var(--wine);border-color:var(--wine);color:#fff}
+.lvname{font-weight:800;margin:8px 0 0;color:var(--mute);font-size:14px}
+textarea{min-height:190px;resize:vertical;line-height:1.5}
+.out{display:flex;flex-wrap:wrap;gap:10px;margin-top:12px}
+.out .ghost{color:var(--wine2)}
+.note{font-size:14px;color:var(--mute);margin-top:18px;border-top:1px solid var(--line);padding-top:14px}
+.clip{max-width:720px;margin:0 auto}
+.vid{position:relative;aspect-ratio:16/9;border-radius:14px;overflow:hidden;background:#000}
+.vid iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+.clip a{color:var(--wine2)}
+#confetti{position:fixed;inset:0;pointer-events:none;z-index:9}
+@media(max-width:600px){.row{grid-template-columns:minmax(0,1fr)}.levels button span{display:none}}
+@media(prefers-reduced-motion:reduce){.playing .tuno{animation:none}}
+</style>
+</head>
+<body>
+<section class="band stage" id="stage">
+  <h1>La Tuna Morosa</h1>
+  <p class="sub" id="sub">Alguien te debe un Bizum. La tuna canta sin descanso hasta que paga.</p>
+  <div class="fig">
+    <svg viewBox="0 0 600 300" role="img" aria-label="Tres tunos con capa y becas de colores tocando bandurria, guitarra y pandereta">
+      <defs>
+        <radialGradient id="spot" cx="50%" cy="100%" r="60%"><stop offset="0" stop-color="#ffd98a" stop-opacity=".45"/><stop offset="1" stop-color="#ffd98a" stop-opacity="0"/></radialGradient>
+        <g id="body">
+          <path d="M-48 190 L-34 60 Q0 40 34 60 L48 190 Z" fill="#111"/>
+          <path d="M-34 60 Q0 40 34 60 L30 80 Q0 66 -30 80Z" fill="#2b2b2b"/>
+          <path d="M-18 52 L0 66 L18 52 L12 46 L-12 46Z" fill="#fff"/>
+          <circle cx="0" cy="26" r="22" fill="#f1c7a8"/>
+          <path d="M-22 22 Q-20 -2 0 -2 Q22 -2 22 22 Q12 10 0 12 Q-12 10 -22 22Z" fill="#3a2418"/>
+          <circle cx="-7" cy="27" r="2.4" fill="#22080f"/><circle cx="7" cy="27" r="2.4" fill="#22080f"/>
+          <path d="M-8 36 Q0 44 8 36" stroke="#22080f" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+          <path d="M26 62 l-6 120" stroke="currentColor" stroke-width="9"/>
+          <path d="M34 66 l2 110" stroke="var(--gold)" stroke-width="7"/>
+          <path d="M18 64 l-14 112" stroke="#3aa0e0" stroke-width="7"/>
+          <path d="M40 72 l10 96" stroke="#fff" stroke-width="6"/>
+          <rect x="-28" y="190" width="18" height="22" fill="#111"/><rect x="10" y="190" width="18" height="22" fill="#111"/>
+        </g>
+      </defs>
+      <ellipse cx="300" cy="290" rx="300" ry="120" fill="url(#spot)"/>
+      <g class="tuno t1" style="color:#e8452c"><g transform="translate(140 80)"><use href="#body"/>
+        <ellipse cx="-6" cy="118" rx="26" ry="32" fill="#c9822f"/><circle cx="-6" cy="116" r="7" fill="#3a1d0b"/><path d="M-6 88 L-40 22" stroke="#7a4a1e" stroke-width="7" stroke-linecap="round"/></g></g>
+      <g class="tuno t2" style="color:#2fbf71"><g transform="translate(300 64)"><use href="#body"/>
+        <path d="M-30 110 q-14 -20 4 -34 q20 -10 26 8 q8 -18 28 -8 q16 14 2 34 q20 16 0 36 q-30 12 -60 0 q-20 -20 0 -36Z" fill="#b86a2c"/><circle cx="0" cy="116" r="9" fill="#3a1d0b"/><path d="M0 84 L46 4" stroke="#6b3d16" stroke-width="8" stroke-linecap="round"/></g></g>
+      <g class="tuno t3" style="color:#b44fe0"><g transform="translate(460 80)"><use href="#body"/>
+        <circle cx="-20" cy="100" r="28" fill="#e9cf9b" stroke="#8a5a20" stroke-width="7"/>
+        <g fill="var(--gold)"><circle cx="-20" cy="72" r="5"/><circle cx="-48" cy="100" r="5"/><circle cx="8" cy="100" r="5"/><circle cx="-20" cy="128" r="5"/></g></g></g>
+    </svg>
+  </div>
+  <p class="lyric" id="lyric" aria-live="polite">Pulsa el botón y que empiece la serenata.</p>
+  <p class="meter" id="meter">Tiempo sin pagar: <b id="secs">0 s</b> · Intensidad de la tuna: <b id="lvl">1</b>/5</p>
+  <div class="btns" id="btns">
+    <button class="gold" id="play">Que empiece la tuna</button>
+    <button class="paid" id="paid" hidden>¡Ya he hecho el Bizum!</button>
+  </div>
+</section>
+
+<section class="band" id="gen">
+<main>
+  <h2>Prepara el mensaje</h2>
+  <p class="hint">Rellena los datos, elige cuánto aprieta la tuna y mándalo por WhatsApp.</p>
+  <div class="row">
+    <div><label for="who">Nombre del moroso</label><input id="who" value="Vic" autocomplete="off"></div>
+    <div><label for="amt">Cantidad (€)</label><input id="amt" inputmode="decimal" value="12,50"></div>
+  </div>
+  <label for="what">Concepto</label><input id="what" value="la cena del jueves">
+  <label>Nivel de insistencia</label>
+  <div class="levels" id="levels"></div>
+  <p class="lvname" id="lvname"></p>
+  <label for="msg">Tu mensaje (puedes editarlo)</label>
+  <textarea id="msg"></textarea>
+  <div class="out">
+    <a class="btn wa" id="wa" href="#" target="_blank" rel="noopener">Abrir en WhatsApp</a>
+    <button class="ghost" id="copy">Copiar mensaje</button>
+  </div>
+  <p class="note">El mensaje lleva un enlace a la serenata con el nombre, la cantidad y el concepto ya puestos. El moroso lo abre, le da al play y la tuna canta. El botón «Ya he hecho el Bizum» funciona por honor: no puede ver tu banco, así que la tuna se calla cuando el moroso jura que ha pagado. Y si lo tienes delante, dale al play desde tu móvil y acércaselo.</p>
+</main>
+</section>
+<section class="band clip">
+  <h2>Mientras tanto, en Desengaño 21…</h2>
+  <p class="hint">Lo que pasa cuando no se paga a tiempo.</p>
+  <div class="vid"><iframe src="https://www.youtube-nocookie.com/embed/T_cpvDfk46E" title="Juan Cuesta y la tuna" loading="lazy" allow="encrypted-media; picture-in-picture" allowfullscreen></iframe></div>
+  <p class="hint" style="margin-top:10px">¿No carga? <a href="https://www.youtube.com/watch?v=T_cpvDfk46E" target="_blank" rel="noopener">Ver en YouTube</a></p>
+</section>
+<canvas id="confetti"></canvas>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const BASE=/github\.io$/.test(location.hostname)?location.origin+location.pathname:"https://mari7sastre.github.io/tuna-morosa/";
+const Q=new URLSearchParams(location.search);
+const DEBTOR=Q.has('n');
+const QN=(Q.get('n')||"").slice(0,40),QC=(Q.get('c')||"").slice(0,12),QW=(Q.get('w')||"").slice(0,60);
+const VERSES=[
+ "Ay, moroso de mi vida, que te fuiste sin pagar…",
+ "…la tuna no se retira hasta ver el Bizum llegar.",
+ "Esos euros que me debes no se van a perdonar…",
+ "…saca el móvil, abre el banco, ¡que nos queda mucho por cantar!",
+ "Bandurria, capa y pandereta te seguimos al portal…",
+ "…si no pagas esta noche, te cantamos en el bar.",
+ "Cuatro cervezas, dos raciones y un postre a medias…",
+ "…tú te hiciste el despistado y aquí estamos, ¡qué tragedia!",
+ "¡Otra vez desde el principio, que la tuna no se cansa!",
+ "Y cada vuelta más deprisa, más fuerte y con más guasa."
+];
+const LV=[
+ {n:"Amable",s:"😇"},{n:"Recordatorio",s:"🙂"},{n:"Pasivo-agresivo",s:"🙃"},{n:"Aviso de tuna",s:"🎻"},{n:"Tuna completa",s:"🪇"}
+];
+let level=4;
+const fmt=a=>{const v=String(a).trim().replace(/€/g,'');return v?v+" €":"lo que me debes"};
+function build(){
+ const n=$('who').value.trim()||"moroso",c=fmt($('amt').value),w=$('what').value.trim()||"aquello";
+ const L=BASE+"?"+new URLSearchParams({n,c:$('amt').value.trim(),w}).toString();
+ const m=[
+  `¡Hola ${n}! 😊 Cuando puedas, ¿me haces el Bizum de ${c} de ${w}? ¡Gracias!`,
+  `Hola ${n}, te recuerdo el Bizum de ${c} de ${w} 🙏 Sin prisa… pero sin pausa.`,
+  `${n}, qué tal todo? Yo bien, aquí, mirando mi app del banco esperando ${c} de ${w} que nunca llegan 🙃🙃`,
+  `⚠️ AVISO OFICIAL ⚠️\n${n}, se ha detectado un Bizum pendiente de ${c} (${w}).\nSi no se regulariza hoy, se activará el protocolo TUNA 🎻🪇\nQuedas avisado.`,
+  `🎻🪇 SERENATA PARA ${n.toUpperCase()} 🪇🎻\n\n♪ Ay, ${n} de mi vida,\nque te fuiste sin pagar,\nla tuna no se retira\nhasta ver el Bizum llegar ♪\n\n♪ Esos ${c} que me debes\nde ${w}, ya lo sabes,\nsaca el móvil, abre el banco,\no te cantamos en la calle ♪\n\nLa tuna NO para hasta que llegue el Bizum 🎶`
+ ][level];
+ $('msg').value=m+`\n\n🎻 Tu serenata personalizada (dale al play): ${L}`;
+ $('lvname').textContent=`Nivel ${level+1}: ${LV[level].n}`;
+ updWa();
+}
+function updWa(){$('wa').href="https://wa.me/?text="+encodeURIComponent($('msg').value)}
+$('levels').innerHTML=LV.map((l,i)=>`<button type="button" data-i="${i}" aria-pressed="${i===level}"><b>${i+1}</b><span>${l.n.split(' ')[0]}</span></button>`).join('');
+$('levels').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;level=+b.dataset.i;for(const x of $('levels').children)x.setAttribute('aria-pressed',x===b);build()});
+['who','amt','what'].forEach(id=>$(id).addEventListener('input',build));
+$('msg').addEventListener('input',updWa);
+$('copy').addEventListener('click',async()=>{try{await navigator.clipboard.writeText($('msg').value);$('copy').textContent="¡Copiado!"}catch(e){$('msg').select();$('copy').textContent="Selecciónalo y copia"}setTimeout(()=>$('copy').textContent="Copiar mensaje",1800)});
+build();
+
+/* ---- la tuna suena ---- */
+let ac=null,master=null,timer=null,step=0,loop=0,t0=0,tick=null,vi=0;
+const N={D4:293.66,E4:329.63,F4:349.23,G4:392,A4:440,Bb4:466.16,C5:523.25,Cs5:554.37,D5:587.33,E5:659.25,F5:698.46,A3:220,D3:146.83,G3:196,C4:261.63};
+const MEL=["A4","D5","E5","F5",null,"E5","D5","Cs5","D5","E5",null,"A4","Bb4","A4","G4","F4","G4","A4","F4","E4","D4",null,null,null,
+ "A4","D5","E5","F5",null,"G4","F5","E5","D5","C5","Bb4","A4","Bb4","A4","G4","E4","Cs5","D5",null,null,null,null,null,null];
+const BASS=["D3",null,"A3","D3",null,"A3","A3",null,"E4","A3",null,"E4","G3",null,"Bb4","D3",null,"A3","A3",null,"Cs5","D3",null,"A3"];
+function pluck(f,t,vol,dur){const o=ac.createOscillator(),o2=ac.createOscillator(),g=ac.createGain(),lp=ac.createBiquadFilter();
+ o.type="triangle";o2.type="sawtooth";o.frequency.value=f;o2.frequency.value=f*1.003;lp.type="lowpass";lp.frequency.setValueAtTime(4000,t);lp.frequency.exponentialRampToValueAtTime(700,t+dur);
+ g.gain.setValueAtTime(0.0001,t);g.gain.exponentialRampToValueAtTime(vol,t+0.008);g.gain.exponentialRampToValueAtTime(0.0001,t+dur);
+ o.connect(lp);o2.connect(lp);lp.connect(g);g.connect(master);o.start(t);o2.start(t);o.stop(t+dur+.05);o2.stop(t+dur+.05)}
+function pand(t,vol){const len=ac.sampleRate*.12,b=ac.createBuffer(1,len,ac.sampleRate),d=b.getChannelData(0);for(let i=0;i<len;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/len,3);
+ const s=ac.createBufferSource(),hp=ac.createBiquadFilter(),g=ac.createGain();s.buffer=b;hp.type="highpass";hp.frequency.value=6000;g.gain.value=vol;s.connect(hp);hp.connect(g);g.connect(master);s.start(t)}
+function sched(){
+ const bpm=Math.min(150+loop*14,230),dt=60/bpm/2;let t=ac.currentTime+.05;
+ const lv=Math.min(loop+1,5);$('lvl').textContent=lv;$('stage').style.setProperty('--d',(0.9-loop*.12>.35?0.9-loop*.12:.35)+'s');
+ MEL.forEach((n,i)=>{const tt=t+i*dt;if(n)pluck(N[n],tt,.16+lv*.03,dt*2.2);const bn=BASS[i%BASS.length];if(bn&&i%2===0)pluck(N[bn]/2,tt,.12,dt*3);if(i%6===0||i%6===3||(lv>2&&i%6===4))pand(tt,i%6===0?.5:.25+lv*.04)});
+ try{if(navigator.vibrate){const p=[];for(let k=0;k<Math.min(4+loop*2,14);k++)p.push(180+lv*40,120);navigator.vibrate(p)}}catch(e){}
+ const total=MEL.length*dt;loop++;timer=setTimeout(sched,total*1000-60);
+}
+function lyr(){$('lyric').textContent=VERSES[vi%VERSES.length];vi++}
+$('play').addEventListener('click',()=>{
+ try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();ac.resume();const comp=ac.createDynamicsCompressor();comp.threshold.value=-24;comp.ratio.value=8;comp.knee.value=10;master=ac.createGain();master.gain.value=DEBTOR?2.2:.8;master.connect(comp);comp.connect(ac.destination)}catch(e){ac=null}
+ document.body.classList.add('playing');$('stage').classList.remove('done');$('play').hidden=true;$('paid').hidden=false;
+ loop=0;vi=0;t0=Date.now();lyr();if(ac)sched();
+ tick=setInterval(()=>{const s=Math.round((Date.now()-t0)/1000);$('secs').textContent=s<60?s+" s":Math.floor(s/60)+" min "+(s%60)+" s";if(s%4===0)lyr();if(!ac&&s%8===0)$('lvl').textContent=Math.min(1+Math.floor(s/8),5)},1000);
+});
+$('paid').addEventListener('click',()=>{
+ clearTimeout(timer);clearInterval(tick);try{navigator.vibrate&&navigator.vibrate(0)}catch(e){}
+ if(master){try{master.gain.setTargetAtTime(0,ac.currentTime,.05)}catch(e){}}
+ if(ac){const t=ac.currentTime+.2;[["D4",0],["F4",.12],["A4",.24],["D5",.36]].forEach(([n,o])=>{const g=master;master=ac.createGain();master.gain.value=.8;master.connect(ac.destination);pluck(N[n],t+o,.3,.9)})}
+ document.body.classList.remove('playing');$('stage').classList.add('done');
+ $('lyric').textContent="¡Bizum recibido! La tuna recoge la capa y se retira satisfecha.";
+ $('paid').hidden=true;$('play').hidden=false;$('play').textContent="Otra serenata";confetti();
+});
+function confetti(){if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;const c=$('confetti'),x=c.getContext('2d');c.width=innerWidth;c.height=innerHeight;
+ const cols=["#e8452c","#2fbf71","#b44fe0","#f2b632","#3aa0e0","#fff"];const P=Array.from({length:140},()=>({x:Math.random()*c.width,y:-20-Math.random()*c.height*.5,w:6+Math.random()*6,h:10+Math.random()*12,v:2+Math.random()*3,r:Math.random()*6,s:(Math.random()-.5)*.2,c:cols[Math.floor(Math.random()*cols.length)]}));
+ let f=0;const run=()=>{x.clearRect(0,0,c.width,c.height);P.forEach(p=>{p.y+=p.v;p.r+=p.s;p.x+=Math.sin(p.r)*1.2;x.save();x.translate(p.x,p.y);x.rotate(p.r);x.fillStyle=p.c;x.fillRect(-p.w/2,-p.h/2,p.w,p.h);x.restore()});if(++f<260)requestAnimationFrame(run);else x.clearRect(0,0,c.width,c.height)};run()}
+if(DEBTOR){
+ const nm=QN||"moroso";
+ document.querySelector('.stage h1').textContent="Serenata para "+nm;
+ $('sub').textContent=`Tienes un Bizum pendiente${QC?" de "+fmt(QC):""}${QW?" por "+QW:""}. La tuna no se irá hasta que pagues.`;
+ $('play').textContent="Abrir la serenata";
+ VERSES[0]=`Ay, ${nm} de mi vida, que te fuiste sin pagar…`;
+ if(QC)VERSES[2]=`Esos ${fmt(QC)} que me debes no se van a perdonar…`;
+ $('gen').hidden=true;
+ const mk=document.createElement('p');mk.className='meter';mk.style.marginTop='18px';
+ const a=document.createElement('a');a.href=BASE;a.textContent="Monta tu propia tuna morosa";a.style.color='#f6d9df';
+ mk.appendChild(a);$('stage').appendChild(mk);
+ $('play').textContent="Toca donde sea para abrir tu serenata";
+ const trap=e=>{if(e.target.closest('a,#paid')||$('stage').classList.contains('done'))return;if(!$('play').hidden){$('play').click()}};
+ ['pointerdown','keydown','touchend'].forEach(t=>document.addEventListener(t,trap,{once:false}));
+}
+}
+</script>
+</body>
+</html>
