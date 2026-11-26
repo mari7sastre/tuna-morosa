@@ -33,6 +33,7 @@ body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Nunito,system
 button,.btn{font:800 16px/1 Nunito,sans-serif;min-height:48px;padding:0 22px;border-radius:999px;border:0;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;text-decoration:none}
 button:focus-visible,.btn:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 .gold{background:var(--gold);color:#2a0510}
+#play{font-size:19px;min-height:58px;padding:0 30px;box-shadow:0 6px 0 #a8761a}
 .paid{background:#fff;color:var(--wine)}
 .ghost{background:transparent;color:inherit;border:2px solid currentColor}
 .wa{background:#1f8f4e;color:#fff}
@@ -193,7 +194,7 @@ function pluck(f,t,vol,dur){const o=ac.createOscillator(),o2=ac.createOscillator
 function pand(t,vol){const len=ac.sampleRate*.12,b=ac.createBuffer(1,len,ac.sampleRate),d=b.getChannelData(0);for(let i=0;i<len;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/len,3);
  const s=ac.createBufferSource(),hp=ac.createBiquadFilter(),g=ac.createGain();s.buffer=b;hp.type="highpass";hp.frequency.value=6000;g.gain.value=vol;s.connect(hp);hp.connect(g);g.connect(master);s.start(t)}
 function sched(){
- const bpm=Math.min(150+loop*14,230),dt=60/bpm/2;let t=ac.currentTime+.05;
+ const bpm=Math.min(150+loop*14,230),dt=60/bpm/2;let t=ac.currentTime+.12;
  const lv=Math.min(loop+1,5);$('lvl').textContent=lv;$('stage').style.setProperty('--d',(0.9-loop*.12>.35?0.9-loop*.12:.35)+'s');
  MEL.forEach((n,i)=>{const tt=t+i*dt;if(n)pluck(N[n],tt,.16+lv*.03,dt*2.2);const bn=BASS[i%BASS.length];if(bn&&i%2===0)pluck(N[bn]/2,tt,.12,dt*3);if(i%6===0||i%6===3||(lv>2&&i%6===4))pand(tt,i%6===0?.5:.25+lv*.04)});
  try{if(navigator.vibrate){const p=[];for(let k=0;k<Math.min(4+loop*2,14);k++)p.push(180+lv*40,120);navigator.vibrate(p)}}catch(e){}
@@ -201,9 +202,14 @@ function sched(){
 }
 function lyr(){$('lyric').textContent=VERSES[vi%VERSES.length];vi++}
 $('play').addEventListener('click',()=>{
- try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();ac.resume();const comp=ac.createDynamicsCompressor();comp.threshold.value=-24;comp.ratio.value=8;comp.knee.value=10;master=ac.createGain();master.gain.value=DEBTOR?2.2:.8;master.connect(comp);comp.connect(ac.destination)}catch(e){ac=null}
+ let ready=Promise.resolve();
+ try{if(navigator.audioSession)navigator.audioSession.type="playback"}catch(e){}
+ try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();
+  const sb=ac.createBufferSource();sb.buffer=ac.createBuffer(1,1,22050);sb.connect(ac.destination);sb.start(0);
+  ready=ac.state==="running"?Promise.resolve():ac.resume();
+  const comp=ac.createDynamicsCompressor();comp.threshold.value=-18;comp.ratio.value=6;comp.knee.value=12;master=ac.createGain();master.gain.value=DEBTOR?1.5:.9;master.connect(comp);comp.connect(ac.destination)}catch(e){ac=null}
  document.body.classList.add('playing');$('stage').classList.remove('done');$('play').hidden=true;$('paid').hidden=false;
- loop=0;vi=0;t0=Date.now();lyr();if(ac)sched();
+ loop=0;vi=0;t0=Date.now();lyr();if(ac)Promise.resolve(ready).catch(()=>{}).then(()=>setTimeout(sched,60));
  tick=setInterval(()=>{const s=Math.round((Date.now()-t0)/1000);$('secs').textContent=s<60?s+" s":Math.floor(s/60)+" min "+(s%60)+" s";if(s%4===0)lyr();if(!ac&&s%8===0)$('lvl').textContent=Math.min(1+Math.floor(s/8),5)},1000);
 });
 $('paid').addEventListener('click',()=>{
@@ -227,10 +233,8 @@ if(DEBTOR){
  $('gen').hidden=true;
  const mk=document.createElement('p');mk.className='meter';mk.style.marginTop='18px';
  const a=document.createElement('a');a.href=BASE;a.textContent="Monta tu propia tuna morosa";a.style.color='#f6d9df';
- mk.appendChild(a);$('stage').appendChild(mk);
- $('play').textContent="Toca donde sea para abrir tu serenata";$('lyric').textContent="Toca la pantalla donde quieras… la tuna está esperando.";
- const trap=e=>{if(e.target.closest('a,#paid')||$('stage').classList.contains('done'))return;if(!$('play').hidden){$('play').click()}};
- ['pointerdown','keydown','touchend'].forEach(t=>document.addEventListener(t,trap,{once:false}));
+ mk.appendChild(a);mk.style.textAlign='center';a.style.color='var(--wine2)';document.querySelector('.clip').appendChild(mk);
+ $('play').textContent="🎻 Abrir la serenata";$('lyric').textContent="Sube el volumen y dale al botón… la tuna está esperando.";
 }
 }
 </script>
