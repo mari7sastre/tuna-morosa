@@ -58,6 +58,7 @@ textarea{min-height:190px;resize:vertical;line-height:1.5}
 .vid{position:relative;aspect-ratio:16/9;border-radius:14px;overflow:hidden;background:#000}
 .vid iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
 .clip a{color:var(--wine2)}
+[hidden]{display:none!important}
 #confetti{position:fixed;inset:0;pointer-events:none;z-index:9}
 @media(max-width:600px){.row{grid-template-columns:minmax(0,1fr)}.levels button span{display:none}}
 @media(prefers-reduced-motion:reduce){.playing .tuno{animation:none}}
@@ -227,7 +228,7 @@ if(DEBTOR){
  const mk=document.createElement('p');mk.className='meter';mk.style.marginTop='18px';
  const a=document.createElement('a');a.href=BASE;a.textContent="Monta tu propia tuna morosa";a.style.color='#f6d9df';
  mk.appendChild(a);$('stage').appendChild(mk);
- $('play').textContent="Toca donde sea para abrir tu serenata";
+ $('play').textContent="Toca donde sea para abrir tu serenata";$('lyric').textContent="Toca la pantalla donde quieras… la tuna está esperando.";
  const trap=e=>{if(e.target.closest('a,#paid')||$('stage').classList.contains('done'))return;if(!$('play').hidden){$('play').click()}};
  ['pointerdown','keydown','touchend'].forEach(t=>document.addEventListener(t,trap,{once:false}));
 }
